@@ -56,7 +56,7 @@ namespace DC1AP
 {
     public partial class App : Application
     {
-        public const string ClientVersion = "0.6.1";
+        public const string ClientVersion = "0.6.2";
 
         internal static ArchipelagoClient Client { get; set; }
 
