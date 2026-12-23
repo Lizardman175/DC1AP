@@ -1,4 +1,5 @@
 ﻿using DC1AP.Constants;
+using DynamicData;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -27,7 +28,7 @@ namespace DC1AP
         private static string rubyName = "Ruby";
         private static string ungagaName = "Ungaga";
         private static string osmondName = "Osmond";
-        private static List<List<int>>? atlaPerFloor = null;
+        private static readonly List<List<int>> atlaPerFloor = [];
 
         public static int Goal { get => goal; }
         public static int MemoryCount { get => memoryCount; }
@@ -49,7 +50,7 @@ namespace DC1AP
         public static string RubyName { get => rubyName; }
         public static string UngagaName { get => ungagaName; }
         public static string OsmondName { get => osmondName; }
-        public static List<List<int>>? AtlaPerFloor { get => atlaPerFloor; }
+        public static List<List<int>> AtlaPerFloor { get => atlaPerFloor; }
 
         internal static void ParseOptions(Dictionary<string, object> options)
         {
@@ -74,14 +75,19 @@ namespace DC1AP
             rubyName = ((JsonElement)options["ruby_name"]).Deserialize<String>()!;
             ungagaName = ((JsonElement)options["ungaga_name"]).Deserialize<String>()!;
             osmondName = ((JsonElement)options["osmond_name"]).Deserialize<String>()!;
-            // TODO use this.  Still wrapped in if in case we remove it
-            if (options.TryGetValue("apf", out object? value))
+            // Apworld creates the dungeons as 2 lists currently.  This is jank for now, but will likely go through redesign in the future.
+            List<List<int>> apf = ((JsonElement)options["apf"]).Deserialize<List<List<int>>>()!;
+            for (int i = 0; i < apf.Count; i+=2)
             {
-                if (value != null)
-                {
-                    atlaPerFloor = ((JsonElement)value).Deserialize<List<List<int>>>();
-                }
+                List<int> l = apf[i];
+                l.Add(0);  // Adds a gap for the middle floor of each dungeon
+                l.Add(apf[i + 1]);
+                atlaPerFloor.Add(l);
             }
+            // Last dungeon isn't randomized currently
+            atlaPerFloor.Add([4, 3, 3, 3, 2, 2, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 0, 0, 0, 0, 0, 5]);
+
+            Console.Write(atlaPerFloor);
         }
     }
 }

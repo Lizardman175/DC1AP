@@ -254,35 +254,33 @@ namespace DC1AP.Threads
                     if (dunAtla.Count == GeoAddrs.AtlaHalfwayCounts[dun] && dun != (int)Towns.Castle)
                         atlaId = MiscConstants.BaseId + 2001 + 100 * (dun + 1);
 
-                    for (int slot = 0; slot < MiscConstants.MaxAtlaPerFloor; slot++)
+                    int floorAtla = 0;
+                    int atlaValue = Memory.ReadInt(addr);
+                    for (; floorAtla < Options.AtlaPerFloor[dun][floor]; floorAtla++)
                     {
-                        int atlaValue = Memory.ReadInt(addr);
-                        if (atlaValue != MiscConstants.AtlaUnavailable)
+                        // Checking against Unavailable here so we don't mess with players having opened atla already
+                        if (atlaValue == MiscConstants.AtlaUnavailable)
                         {
-                            Atla newAtla;
-                            newAtla = new Atla(addr, dun, atlaId);
-                            if (atlaValue == MiscConstants.AtlaClaimed)
-                            {
-                                newAtla.Collected = true;
-                                if (!App.Client.CurrentSession.Locations.AllLocationsChecked.Contains(atlaId))
-                                    App.SendLocation(atlaId);
-                            }
-
-                            dunAtla.Add(newAtla);
-                            atlaId++;
-                        }
-                        // Place the stray cat's atla in the first available slot and remove it from floor 8. 3rd floor can't have atla for first dun
-                        // The floor 8 atla has special programming we need to work around as its presences is based on the player having/not having the stray cat
-                        else if (!catPlaced && dun == 0 && floor != EmptyFloor1 && floor != EmptyFloor2)
-                        {
-                            Atla newAtla = new Atla(addr, dun, atlaId);
-                            dunAtla.Add(newAtla);
-
                             Memory.Write(addr, MiscConstants.AtlaAvailable);
-                            Memory.Write(GeoAddrs.CatlaAddr, MiscConstants.AtlaUnavailable);
-                            catPlaced = true;
-                            atlaId++;
                         }
+                        Atla newAtla;
+                        newAtla = new Atla(addr, dun, atlaId);
+                        if (atlaValue == MiscConstants.AtlaClaimed)
+                        {
+                            newAtla.Collected = true;
+                            if (!App.Client.CurrentSession.Locations.AllLocationsChecked.Contains(atlaId))
+                                App.SendLocation(atlaId);
+                        }
+
+                        dunAtla.Add(newAtla);
+                        atlaId++;
+                        addr += sizeof(int);
+                    }
+                    // Remove the remaining atla the game may have placed
+                    for (; floorAtla < MiscConstants.MaxAtlaPerFloor; floorAtla++)
+                    {
+                        if (atlaValue != MiscConstants.AtlaUnavailable)
+                            Memory.Write(addr, MiscConstants.AtlaUnavailable);
                         addr += sizeof(int);
                     }
                 }
