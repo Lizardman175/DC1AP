@@ -80,14 +80,12 @@ namespace DC1AP
             for (int i = 0; i < apf.Count; i+=2)
             {
                 List<int> l = apf[i];
-                l.Add(0);  // Adds a gap for the middle floor of each dungeon
+                l.Add(-1);  // Adds a gap for the middle floor of each dungeon
                 l.Add(apf[i + 1]);
                 atlaPerFloor.Add(l);
             }
             // Last dungeon isn't randomized currently
             atlaPerFloor.Add([4, 3, 3, 3, 2, 2, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 0, 0, 0, 0, 0, 5]);
-
-            Console.Write(atlaPerFloor);
         }
     }
 }
