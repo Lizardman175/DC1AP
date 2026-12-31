@@ -140,7 +140,8 @@ namespace DC1AP.Threads
                         }
 
                         // Display queued up messages after the last one fades.
-                        if (Memory.ReadShort(MiscAddrs.DunMsgIdAddr) == -1 &&
+                        if (PlayerState.IsPlayerInDungeon() &&
+                            Memory.ReadShort(MiscAddrs.DunMsgIdAddr) == -1 &&
                             Memory.ReadInt(MiscAddrs.AtlaOpeningFlagAddr) == 0 &&
                             Memory.ReadByte(MiscAddrs.LoadingIntoDungeonFlagAddr) == 0 &&
                             msgQueue.TryDequeue(out string? msg))
