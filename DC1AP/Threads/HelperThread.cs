@@ -245,6 +245,7 @@ namespace DC1AP.Threads
                 int atlaId = MiscConstants.BaseId + 1001 + 100 * (dun + 1);
                 List<Atla> dunAtla = [];
                 int maxFloor = MiscAddrs.FloorCountRear[dun];
+                int atlaValue;
                 // Final dungeon floor counter is 1 less than it should be to not give early access to the Genie.  This is needed to check the final floor's atla.
                 if (dun == (int)Towns.Castle) maxFloor++;
 
@@ -255,14 +256,12 @@ namespace DC1AP.Threads
                         atlaId = MiscConstants.BaseId + 2001 + 100 * (dun + 1);
 
                     int floorAtla = 0;
-                    int atlaValue = Memory.ReadInt(addr);
                     for (; floorAtla < Options.AtlaPerFloor[dun][floor]; floorAtla++)
                     {
+                        atlaValue = Memory.ReadInt(addr);
                         // Checking against Unavailable here so we don't mess with players having opened atla already
                         if (atlaValue == MiscConstants.AtlaUnavailable)
-                        {
                             Memory.Write(addr, MiscConstants.AtlaAvailable);
-                        }
                         Atla newAtla;
                         newAtla = new Atla(addr, dun, atlaId);
                         if (atlaValue == MiscConstants.AtlaClaimed)
@@ -279,6 +278,7 @@ namespace DC1AP.Threads
                     // Remove the remaining atla the game may have placed
                     for (; floorAtla < MiscConstants.MaxAtlaPerFloor; floorAtla++)
                     {
+                        atlaValue = Memory.ReadInt(addr);
                         if (atlaValue != MiscConstants.AtlaUnavailable)
                             Memory.Write(addr, MiscConstants.AtlaUnavailable);
                         addr += sizeof(int);
