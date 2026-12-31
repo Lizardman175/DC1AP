@@ -268,7 +268,7 @@ namespace DC1AP
 
         private GameClient? PS2Connect()
         {
-            String gameId = "BASCUS-97111dkcloud";
+            string gameId = "BASCUS-97111dkcloud";
 
             GameClient client = new("pcsx2-qt");
             try
@@ -288,7 +288,7 @@ namespace DC1AP
             Memory.GlobalOffset = Memory.GetPCSX2Offset();
 
             // Verify correct game/version
-            String gameIdTest = Memory.ReadString(MiscAddrs.GameIdAddr, gameId.Length);
+            string gameIdTest = Memory.ReadString(MiscAddrs.GameIdAddr, gameId.Length);
             if (!gameId.Equals(gameIdTest))
             {
                 Log.Logger.Error("Wrong game or wrong version of Dark Cloud, please load NTSC version of the game.");
@@ -384,7 +384,8 @@ namespace DC1AP
             }
 
             // Watch for the player to reset the game, then change the valid state flag and ready up to connect again.
-            Memory.MonitorAddressForAction<int>(MiscAddrs.TimeOfDayAddr, () => PlayerNotReady(slotName), (o) => { return o == 0; });
+            // 2 == in town; 3 == in dungeon; 7 == ??? happens at the end of cutscenes and game reset/start; 5 == opening cutscene? crashes happen without checking it
+            Memory.MonitorAddressForAction<int>(MiscAddrs.PlayerState, () => PlayerNotReady(slotName), (o) => { return o != 2 && o != 3 && o != 7; });
             WatchGoal();
 
             Log.Logger.Information("Connected and Ready!");
@@ -397,7 +398,9 @@ namespace DC1AP
             if (Client.CurrentSession.Socket.Connected)
             {
                 HelperThread.Startup();
-                Memory.MonitorAddressForAction<int>(MiscAddrs.TimeOfDayAddr, () => PlayerReady(slotName), (o) => { return o != 0; });
+                // Not testing against magic number 7 as in PlayerReady()'s check above; 7 is used at the end of certain cutscenes but also on reset.
+                // After a cutscene it will quickly return to 2/3 so it won't matter here.
+                Memory.MonitorAddressForAction<int>(MiscAddrs.PlayerState, () => PlayerReady(slotName), (o) => { return o == 2 || o == 3; });
             }
         }
 
