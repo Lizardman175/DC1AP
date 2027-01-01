@@ -118,14 +118,12 @@ namespace DC1AP.Threads
                     // Geo items can only be received in dungeon
                     if (PlayerState.CanGiveGeorama())
                     {
-                        bool inFactory = PlayerState.GetCurrentTown() == (int)Towns.Factory;
                         Queue<GeoBuilding> tempQueue = new();
                         while (PlayerState.CanGiveGeorama() && geoBuildingQueue.TryDequeue(out GeoBuilding? geoBuilding))
                         {
                             if (PlayerState.CanGiveGeoInTown() && (int)geoBuilding.Town == PlayerState.GetCurrentTown())
                                 // TODO can't give river/road/bridge in town currently, stash them for now and continue the loop
-                                // There is a rare game crash that can happen receiving robot parts while in the factory
-                                if ((inFactory && geoBuilding.Town == Towns.Factory) || (geoBuilding.Multi > 0 && !geoBuilding.Name.Contains("Tree")))
+                                if (geoBuilding.Multi > 0 && !geoBuilding.Name.Contains("Tree"))
                                     tempQueue.Enqueue(geoBuilding);
                                 else
                                     geoBuilding.GiveBuildingTown();
@@ -237,18 +235,12 @@ namespace DC1AP.Threads
                 if (!PlayerState.PlayerReady())
                     break;
 
-                switch (itemCat)
+                found = itemCat switch
                 {
-                    case ItemCategory.Inventory:
-                        found = InventoryMgmt.RemoveInvItem(itemId);
-                        break;
-                    case ItemCategory.FactoryGeo:
-                        found = GeoInvMgmt.RemoveGeoItem(itemId, (int)Towns.Factory);
-                        break;
-                    default:
-                        found = true;
-                        break;
-                }
+                    ItemCategory.Inventory => InventoryMgmt.RemoveInvItem(itemId),
+                    ItemCategory.FactoryGeo => GeoInvMgmt.RemoveGeoItem(itemId, (int)Towns.Factory),
+                    _ => true,
+                };
                 Thread.Sleep(500);
             }
         }
